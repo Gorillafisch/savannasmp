@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SavannaSMP – Survive the Desert. Build Your City.</title>
+<meta name="description" content="SavannaSMP: Minecraft survival in an endless desert with cities, a thirst system, oases, Roman villages, creatures, and endgame armor.">
+<style>
+  :root{
+    --sand-50:#fff8e7; --sand-100:#fdeecb; --sand-200:#f7dc9e; --sand-300:#eec26f;
+    --sand-400:#dd9f3e; --sand-500:#c37b24; --sand-600:#9a5c17; --sand-700:#6f4010;
+    --ink:#2b1a08; --ink-soft:#5d4423; --sky-1:#8ed3ff; --sky-2:#d9f3ff;
+    --card:#fffdf6; --line:rgba(122,78,18,.22); --accent:#0f766e; --red:#c81e1e;
+    --radius:20px; --shadow:0 18px 40px rgba(90,50,5,.16);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(255,255,255,.55), transparent 40%),
+      linear-gradient(180deg, var(--sky-2) 0%, var(--sand-100) 34%, var(--sand-200) 100%);
+    line-height:1.55;
+  }
+  a{color:var(--sand-700)}
+  .wrap{width:min(1180px,92%);margin:0 auto}
+  /* ---------- Navigation ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(10px);background:rgba(255,248,231,.82);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex;align-items:center;gap:18px;padding:12px 0}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.04em;font-size:1.15rem;color:var(--ink);text-decoration:none}
+  .logo-mark{
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(145deg,#f2b544,#b46a12);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);
+    font-size:1.15rem;
+  }
+  nav.links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  nav.links a{
+    text-decoration:none;color:var(--ink-soft);font-weight:700;font-size:.93rem;
+    padding:8px 12px;border-radius:999px;
+  }
+  nav.links a:hover{background:rgba(195,123,36,.15);color:var(--ink)}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;
+    font-weight:800;border-radius:999px;padding:12px 20px;font-size:.98rem;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(145deg,#e8a63d,#b46a12);color:#fff;box-shadow:0 10px 22px rgba(160,95,10,.35)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{background:rgba(255,255,255,.75);color:var(--sand-700);border:1px solid var(--line)}
+  .btn-ghost:hover{background:#fff}
+  /* ---------- Hero ---------- */
+  .hero{position:relative;overflow:hidden;padding:64px 0 0;text-align:center}
+  .sun{
+    position:absolute;top:34px;right:8%;width:130px;height:130px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fff3b0, #ffd23f 55%, #f59e0b);
+    box-shadow:0 0 70px 26px rgba(255,190,60,.55);opacity:.95;
+  }
+  .badge{
+    display:inline-block;padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:800;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--sand-700);
+    background:rgba(255,255,255,.7);border:1px solid var(--line);
+  }
+  h1{
+    font-size:clamp(3rem,9vw,6.2rem);line-height:.95;margin:18px 0 10px;font-weight:900;
+    letter-spacing:.01em;color:var(--ink);text-shadow:0 4px 0 rgba(255,255,255,.55);
+  }
+  h1 .gold{color:transparent;background:linear-gradient(180deg,#f6c453,#b4650f);-webkit-background-clip:text;background-clip:text}
+  .hero p.lead{max-width:680px;margin:0 auto 26px;font-size:1.18rem;color:var(--ink-soft)}
+  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+  .ip-box{
+    display:inline-flex;align-items:center;gap:10px;background:rgba(43,26,8,.9);color:#ffe9b8;
+    padding:10px 10px 10px 18px;border-radius:999px;font-family:Consolas,"Courier New",monospace;font-weight:700;
+  }
+  .ip-box button{
+    border:0;background:#f2b544;color:#3a2104;font-weight:800;border-radius:999px;padding:8px 16px;cursor:pointer;font-family:inherit;
+  }
+  .ip-box button:hover{background:#ffd23f}
+  .stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:860px;margin:26px auto 0;position:relative;z-index:2}
+  .stat{background:rgba(255,253,246,.88);border:1px solid var(--line);border-radius:16px;padding:14px 20px;min-width:150px;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:1.45rem;color:var(--sand-600)}
+  .stat span{font-size:.82rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em}
+  .dunes{position:relative;margin-top:26px;line-height:0}
+  .dunes svg{width:100%;height:auto;display:block}
+  /* ---------- Sections ---------- */
+  section{padding:72px 0 8px}
+  .kicker{font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:.78rem;color:var(--sand-600)}
+  h2{font-size:clamp(1.8rem,4.5vw,2.7rem);margin:8px 0 10px;line-height:1.12}
+  .section-lead{color:var(--ink-soft);max-width:720px;margin:0 0 30px;font-size:1.05rem}
+  .grid{display:grid;gap:18px}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  @media (max-width:900px){.grid-3,.grid-2{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;box-shadow:var(--shadow);
+  }
+  .card h3{margin:14px 0 8px;font-size:1.18rem}
+  .card p{margin:0;color:var(--ink-soft)}
+  .icon{
+    width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(145deg,#e8a63d,#9a5c17);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);
+  }
+  .icon svg{width:27px;height:27px}
+  .icon.teal{background:linear-gradient(145deg,#2dd4bf,#0f766e)}
+  .icon.blue{background:linear-gradient(145deg,#38bdf8,#0369a1)}
+  .icon.red{background:linear-gradient(145deg,#f87171,#b91c1c)}
+  .icon.purple{background:linear-gradient(145deg,#c084fc,#7e22ce)}
+  .icon.green{background:linear-gradient(145deg,#4ade80,#15803d)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font-size:.8rem;font-weight:800;padding:5px 11px;border-radius:999px;background:var(--sand-100);border:1px solid var(--line);color:var(--sand-700)}
+  /* ---------- Thirst simulator ---------- */
+  .thirst-card{background:linear-gradient(160deg,#fffdf6,#fef3d8)}
+  .thirst-bar{height:26px;border-radius:999px;background:#e7d3a5;border:1px solid var(--line);overflow:hidden;margin:16px 0 8px}
+  .thirst-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#0284c7);transition:width .25s ease}
+  .thirst-fill.low{background:linear-gradient(90deg,#f87171,#dc2626)}
+  input[type=range]{width:100%;accent-color:var(--sand-500)}
+  .thirst-meta{display:flex;justify-content:space-between;font-size:.88rem;font-weight:700;color:var(--ink-soft);flex-wrap:wrap;gap:8px}
+  /* ---------- Armor ---------- */
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{border:1px solid var(--line);background:#fffdf6;color:var(--ink-soft);font-weight:800;padding:11px 18px;border-radius:999px;cursor:pointer}
+  .tab.active{color:#fff;border-color:transparent}
+  .tab[data-set=ruby].active{background:linear-gradient(145deg,#ef4444,#991b1b)}
+  .tab[data-set=emerald].active{background:linear-gradient(145deg,#22c55e,#166534)}
+  .tab[data-set=amethyst].active{background:linear-gradient(145deg,#c084fc,#7e22ce)}
+  .armor-panel{display:none}
+  .armor-panel.active{display:block}
+  .armor-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+  .armor-swatch{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-weight:900;color:#fff;font-size:1.3rem;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+  .sw-ruby{background:linear-gradient(145deg,#ef4444,#991b1b)}
+  .sw-emerald{background:linear-gradient(145deg,#22c55e,#166534)}
+  .sw-amethyst{background:linear-gradient(145deg,#c084fc,#7e22ce)}
+  .effect-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+  .effect-list li{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700}
+  .ore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:900px){.ore-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.ore-grid{grid-template-columns:1fr}}
+  .ore{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .gem{width:30px;height:30px;flex:0 0 auto;border-radius:8px;transform:rotate(45deg);margin-top:4px;box-shadow:inset 0 -3px 5px rgba(0,0,0,.25)}
+  .ore b{display:block}
+  .ore span{color:var(--ink-soft);font-size:.9rem}
+  /* ---------- Journey ---------- */
+  .journey{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  @media (max-width:1000px){.journey{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.journey{grid-template-columns:1fr}}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;position:relative}
+  .step .num{font-size:2rem;font-weight:900;color:var(--sand-300);line-height:1}
+  .step h3{margin:8px 0 6px}
+  .step p{margin:0;color:var(--ink-soft);font-size:.93rem}
+  /* ---------- Commands ---------- */
+  .cmd-table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+  .cmd-table th,.cmd-table td{padding:14px 16px;text-align:left;vertical-align:top}
+  .cmd-table thead th{background:linear-gradient(145deg,#e8a63d,#b46a12);color:#fff;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+  .cmd-table tbody tr:nth-child(even){background:rgba(247,220,158,.35)}
+  .cmd{font-family:Consolas,"Courier New",monospace;font-weight:800;background:rgba(43,26,8,.92);color:#ffe9b8;border-radius:8px;padding:3px 9px;white-space:nowrap}
+  .copy-btn{border:1px solid var(--line);background:#fff;border-radius:999px;font-weight:800;padding:5px 12px;cursor:pointer;color:var(--sand-700)}
+  .copy-btn:hover{background:var(--sand-100)}
+  @media (max-width:700px){.cmd-table thead{display:none}.cmd-table td{display:block}.cmd-table tbody tr{padding:10px 0;border-bottom:1px solid var(--line)}}
+  /* ---------- FAQ ---------- */
+  details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
+  details+details{margin-top:10px}
+  summary{cursor:pointer;font-weight:800;padding:12px 0}
+  details p{color:var(--ink-soft);margin:0 0 14px}
+  /* ---------- Footer ---------- */
+  footer{margin-top:80px;background:linear-gradient(180deg,#8a5514,#4a2b06);color:#ffe9b8;padding:38px 0 30px}
+  .foot-grid{display:flex;gap:26px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+  footer a{color:#ffd98a}
+  .small{font-size:.85rem;color:rgba(255,233,184,.75)}
+  /* reveal animation */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.visible{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);z-index:99;
+    background:#2b1a08;color:#ffe9b8;font-weight:800;padding:12px 20px;border-radius:999px;
+    box-shadow:0 14px 30px rgba(0,0,0,.3);transition:transform .3s ease;pointer-events:none;
+  }
+  .toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="logo" href="#top"><span class="logo-mark">S</span> SAVANNA<span style="color:var(--sand-500)">SMP</span></a>
+    <nav class="links">
+      <a href="#features">Features</a>
+      <a href="#welt">Desert World</a>
+      <a href="#ruestung">Armor</a>
+      <a href="#befehle">Commands</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary" href="#beitreten" style="padding:9px 16px">Play Now</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<div class="hero" id="top">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="badge">Minecraft Survival &middot; Paper 26.3</span>
+    <h1>SAVANNA<span class="gold">SMP</span></h1>
+    <p class="lead">Build cities. Survive the desert. Explore oases, Roman villages, and deep mines — between dunes, sand worms, and scorpions.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#beitreten">Jump In</a>
+      <a class="btn btn-ghost" href="#features">Explore the Features</a>
+    </div>
+    <div class="ip-box">
+      <span id="server-ip">play.savannasmp.com</span>
+      <button type="button" id="copy-ip">Copy IP</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>3,600 s</b><span>until thirst runs dry</span></div>
+      <div class="stat"><b>100</b><span>max city radius (blocks)</span></div>
+      <div class="stat"><b>3</b><span>endgame armor sets</span></div>
+      <div class="stat"><b>∞</b><span>dunes &amp; adventure</span></div>
+    </div>
+  </div>
+  <div class="dunes" aria-hidden="true">
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none" role="img" aria-label="Desert dunes">
+      <path d="M0,120 C240,60 420,170 720,120 C1020,70 1200,150 1440,100 L1440,220 L0,220 Z" fill="#f2c66d"/>
+      <path d="M0,165 C260,110 520,200 820,155 C1080,115 1260,185 1440,150 L1440,220 L0,220 Z" fill="#dd9f3e"/>
+      <path d="M0,200 C300,160 620,215 940,180 C1180,155 1330,195 1440,180 L1440,220 L0,220 Z" fill="#b97a1e"/>
+      <!-- Palme links -->
+      <g stroke="#5b3a0e" stroke-width="7" fill="none" stroke-linecap="round">
+        <path d="M250,205 C258,160 262,130 258,98"/>
+        <path d="M258,98 C230,78 205,74 186,84"/>
+        <path d="M258,98 C282,76 308,70 328,80"/>
+        <path d="M258,98 C250,72 232,58 214,54"/>
+        <path d="M258,98 C272,70 292,56 310,52"/>
+      </g>
+      <!-- Kaktus rechts -->
+      <g stroke="#14532d" stroke-width="11" fill="none" stroke-linecap="round">
+        <path d="M1185,208 L1185,150"/>
+        <path d="M1185,172 C1162,172 1156,158 1156,146"/>
+        <path d="M1185,162 C1208,162 1214,148 1214,136"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ================= FEATURES ================= -->
+  <section id="features">
+    <div class="kicker reveal">The Server Experience</div>
+    <h2 class="reveal">Everything that makes SavannaSMP special</h2>
+    <p class="section-lead reveal">A complete survival server built around a handcrafted desert world — with its own city system, survival mechanics, and endgame gear.</p>
+
+    <div class="grid grid-3">
+      <article class="card reveal">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></div>
+        <h3>City System</h3>
+        <p>Found your city at a lectern: set it up through the GUI, pick a name, invite members, and control the city radius. The action bar always shows where you are.</p>
+        <div class="chips"><span class="chip">Lectern GUI</span><span class="chip">Radius 5–100</span><span class="chip">Members</span></div>
+      </article>
+
+      <article class="card thirst-card reveal">
+        <div class="icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3.5 4.2 6 7.4 6 10.6A6 6 0 0 1 6 13.6C6 10.4 8.5 7.2 12 3Z"/></svg></div>
+        <h3>Thirst System</h3>
+        <p>Your thirst drains from full to empty in exactly one hour. Drink water bottles, potions, or a bucket — sneaking with a bucket still places water as usual.</p>
+        <div class="thirst-bar"><div class="thirst-fill" id="thirst-fill"></div></div>
+        <input type="range" id="thirst-range" min="0" max="3600" value="0" aria-label="Simulated time in seconds">
+        <div class="thirst-meta"><span id="thirst-time">0 s on the trail</span><span id="thirst-state">100% thirst</span></div>
+      </article>
+
+      <article class="card reveal">
+        <div class="icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3>Desert Creatures</h3>
+        <p>Little sand worms burrow into the sand and resurface near players. Scorpions poison you on hit. Both drop custom loot and XP.</p>
+        <div class="chips"><span class="chip">Sand Worms</span><span class="chip">Scorpions</span><span class="chip">Poison &amp; Slow</span></div>
+      </article>
+
+      <article class="card reveal">
+        <div class="icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/></svg></div>
+        <h3>Round Battle Shield</h3>
+        <p>This handcrafted round shield blocks attacks, knocks attackers back, and recovers faster from axe disables. Recipe: plank ring + iron ingot center.</p>
+        <div class="chips"><span class="chip">Knockback Block</span><span class="chip">Custom Texture</span></div>
+      </article>
+
+      <article class="card reveal">
+        <div class="icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 6.2L21 9l-5 4.4 1.6 6.6L12 16.7 6.4 20 8 13.4 3 9l6.6-.8z"/></svg></div>
+        <h3>Oases &amp; Roman Villages</h3>
+        <p>Hidden in the dunes are oases with palms and ponds — and whole Roman villages with a plaza, columns, triumphal arches, market stalls, villagers, and loot chests.</p>
+        <div class="chips"><span class="chip">Villagers</span><span class="chip">Village Loot</span><span class="chip">Temple &amp; Market</span></div>
+      </article>
+
+      <article class="card reveal">
+        <div class="icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21 15 3l4 4L9 25z"/><path d="M15 3l6 6"/></svg></div>
+        <h3>Deep Mining</h3>
+        <p>Beneath sand and stone wait ruby, emerald, lapis lazuli, gold, and deepslate diamonds. Emerald ore requires a netherite pickaxe — and villagers never pay out emeralds.</p>
+        <div class="chips"><span class="chip">Ruby Ore</span><span class="chip">Netherite Required</span><span class="chip">Deepslate Variants</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= WELT ================= -->
+  <section id="welt">
+    <div class="kicker reveal">The Desert World</div>
+    <h2 class="reveal">A world of sand — full of secrets</h2>
+    <p class="section-lead reveal">You spawn right at the starter oasis in the desert and respawn there after death (unless you set a bed). From there, everything is open: climb the dunes, raid villages, dig deep.</p>
+    <div class="journey">
+      <div class="step reveal"><div class="num">01</div><h3>Starter Oasis</h3><p>Spawn by the pond with water, palms, and sugar cane. Fill your bottle first, then head out.</p></div>
+      <div class="step reveal"><div class="num">02</div><h3>Your City</h3><p>Find a spot with a lectern, found your city, and invite friends as members.</p></div>
+      <div class="step reveal"><div class="num">03</div><h3>Explore Villages</h3><p>Discover Roman villages with villagers, market stalls, and loot chests in the houses.</p></div>
+      <div class="step reveal"><div class="num">04</div><h3>Go Deep</h3><p>Mine ruby, emerald, and gold veins underground — with the right pickaxe.</p></div>
+      <div class="step reveal"><div class="num">05</div><h3>Endgame Armor</h3><p>Ruby, emerald, or amethyst: three sets with powerful effects for true desert legends.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= ARMOR ================= -->
+  <section id="ruestung">
+    <div class="kicker reveal">Endgame Gear</div>
+    <h2 class="reveal">Three armor sets. Three superpowers.</h2>
+    <p class="section-lead reveal">Each set has a helmet, chestplate, leggings, and boots (diamond-level protection, netherite-level toughness). Wear a full set to unlock its effect:</p>
+
+    <div class="tabs reveal" role="tablist" aria-label="Armor sets">
+      <button class="tab active" data-set="ruby" role="tab">Ruby Set</button>
+      <button class="tab" data-set="emerald" role="tab">Emerald Set</button>
+      <button class="tab" data-set="amethyst" role="tab">Amethyst Set</button>
+    </div>
+
+    <div class="card armor-panel active reveal" data-panel="ruby">
+      <div class="armor-head">
+        <div class="armor-swatch sw-ruby">Ru</div>
+        <div><h3 style="margin:0">Ruby Armor</h3><span>Crafting: real rubies from ruby ore</span></div>
+      </div>
+      <p>Ruby ore in the desert drops a real ruby instead of redstone. Craft the red endgame armor from those rubies — built for speed.</p>
+      <ul class="effect-list">
+        <li>Full set: Speed II</li>
+        <li>Perfect for crossing the dunes and outrunning sand worms</li>
+      </ul>
+    </div>
+
+    <div class="card armor-panel reveal" data-panel="emerald">
+      <div class="armor-head">
+        <div class="armor-swatch sw-emerald">Sm</div>
+        <div><h3 style="margin:0">Emerald Armor</h3><span>Crafting: emeralds (mineable only with a netherite pickaxe)</span></div>
+      </div>
+      <p>Emeralds are rare: desert villagers never pay out emeralds, and the ore only yields to a netherite pickaxe. The green set is worth the effort.</p>
+      <ul class="effect-list">
+        <li>Full set: Luck III</li>
+        <li>Better and more abundant drops when mining and hunting</li>
+      </ul>
+    </div>
+
+    <div class="card armor-panel reveal" data-panel="amethyst">
+      <div class="armor-head">
+        <div class="armor-swatch sw-amethyst">Am</div>
+        <div><h3 style="margin:0">Amethyst Armor</h3><span>Crafting: amethyst shards</span></div>
+      </div>
+      <p>The strongest all-rounder: wear the complete violet set and get all three effects at once — fast, lucky, and light on your feet.</p>
+      <ul class="effect-list">
+        <li>Full set: Speed II + Luck III + Jump Boost II</li>
+        <li>The ultimate endgame set of SavannaSMP</li>
+      </ul>
+    </div>
+
+    <h3 class="reveal" style="margin:34px 0 14px">Ores beneath the desert</h3>
+    <div class="ore-grid">
+      <div class="ore reveal"><div class="gem" style="background:#e11d48"></div><div><b>Ruby Ore</b><span>Glowing red veins — drops real rubies.</span></div></div>
+      <div class="ore reveal"><div class="gem" style="background:#22c55e"></div><div><b>Emerald Ore</b><span>Mineable only with a netherite pickaxe.</span></div></div>
+      <div class="ore reveal"><div class="gem" style="background:#38bdf8"></div><div><b>Lapis Lazuli</b><span>Stone and deepslate variants deep underground.</span></div></div>
+      <div class="ore reveal"><div class="gem" style="background:#facc15"></div><div><b>Gold</b><span>Regular and deepslate gold in the depths.</span></div></div>
+      <div class="ore reveal"><div class="gem" style="background:#67e8f9"></div><div><b>Diamonds</b><span>Deep below, plus deepslate diamonds.</span></div></div>
+      <div class="ore reveal"><div class="gem" style="background:#a855f7"></div><div><b>Amethyst</b><span>Shards for the strongest armor.</span></div></div>
+    </div>
+  </section>
+
+  <!-- ================= BEFEHLE ================= -->
+  <section id="befehle">
+    <div class="kicker reveal">Controls</div>
+    <h2 class="reveal">The most important commands</h2>
+    <p class="section-lead reveal">Click to copy anything and paste it into chat.</p>
+    <div style="overflow-x:auto" class="reveal">
+      <table class="cmd-table">
+        <thead><tr><th>Command</th><th>What it does</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="cmd">/city</span></td><td>Open the city menu (at a lectern) or show your current location. Aliases: <span class="cmd">stadt</span>, <span class="cmd">staedte</span></td><td><button class="copy-btn" data-copy="/city">Copy</button></td></tr>
+          <tr><td><span class="cmd">/city list</span></td><td>List every city on the server</td><td><button class="copy-btn" data-copy="/city list">Copy</button></td></tr>
+          <tr><td><span class="cmd">/desertworld tp</span></td><td>Teleport back to the starter oasis. Aliases: <span class="cmd">dw tp</span>, <span class="cmd">wuestenwelt tp</span></td><td><button class="copy-btn" data-copy="/desertworld tp">Copy</button></td></tr>
+          <tr><td><span class="cmd">/desertworld info</span></td><td>Show the desert world status (admin)</td><td><button class="copy-btn" data-copy="/desertworld info">Copy</button></td></tr>
+          <tr><td><span class="cmd">/desertworld armor …</span></td><td>Receive endgame armor directly (admin test)</td><td><button class="copy-btn" data-copy="/desertworld armor ruby all">Copy</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= JOIN / FAQ ================= -->
+  <section id="beitreten">
+    <div class="card reveal" style="text-align:center;padding:38px 26px;background:linear-gradient(160deg,#fff8e7,#fdeecb)">
+      <div class="kicker">Ready?</div>
+      <h2 style="margin-bottom:8px">Grab a water bottle and go</h2>
+      <p style="color:var(--ink-soft);max-width:560px;margin:0 auto 22px">Copy the server address, add it in Minecraft — you will spawn right at the oasis. Good luck out there!</p>
+      <div class="ip-box"><span id="server-ip-2">play.savannasmp.com</span><button type="button" class="copy-ip-2">Copy IP</button></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="kicker reveal">Frequently Asked Questions</div>
+    <h2 class="reveal">Good to know</h2>
+    <div class="reveal">
+      <details><summary>Where do I spawn?</summary><p>Right in the desert at the starter oasis. <b>/desertworld tp</b> brings you back anytime — and after death you respawn there too, unless you set a bed.</p></details>
+      <details><summary>How do I survive thirst?</summary><p>Your thirst drains over exactly one hour. Water bottles restore 25 points, potions 20, honey bottles 25, and a finished water bucket refills you completely. Sneak + right-click still places water as usual.</p></details>
+      <details><summary>How do I get rubies?</summary><p>Mine ruby ore (glowing red) in the desert with a pickaxe — it drops a real ruby instead of redstone. Use those rubies to craft the Ruby Armor (Speed II as a full set).</p></details>
+      <details><summary>Why can't I mine emerald ore?</summary><p>Emerald ore requires a netherite pickaxe. Desert villagers also never pay out emeralds — emeralds are deliberately hard-earned endgame currency.</p></details>
+      <details><summary>How do I found a city?</summary><p>Place a lectern and right-click it. Through the GUI you set the name, description, and radius, and manage members. Reopen the menu anytime with <b>/city</b>.</p></details>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div style="font-weight:900;font-size:1.25rem">SAVANNA<span style="color:#f6c453">SMP</span></div>
+      <p class="small" style="max-width:340px">Minecraft survival in the desert: build cities, survive thirst, discover oases and Roman villages, mine ores, and forge endgame armor.</p>
+    </div>
+    <div>
+      <b>Explore</b><br>
+      <a href="#features">Features</a><br>
+      <a href="#welt">Desert World</a><br>
+      <a href="#ruestung">Armor</a><br>
+      <a href="#befehle">Commands</a>
+    </div>
+    <div>
+      <b>Server</b><br>
+      <span id="server-ip-3">play.savannasmp.com</span><br>
+      <span class="small">Paper 26.3 &middot; Resource pack recommended<br>(custom textures for shield, creatures &amp; ores)</span>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:26px;border-top:1px solid rgba(255,233,184,.25);padding-top:16px">
+    <span class="small">&copy; SavannaSMP — a fan server project. Minecraft is a trademark of Mojang AB; this site is not affiliated with Mojang.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status">Copied to clipboard</div>
+
+<script>
+(function(){
+  "use strict";
+  var toast = document.getElementById("toast"), toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg || "Copied to clipboard";
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 1800);
+  }
+  function copyText(text){
+    function done(){ showToast("Copied: " + text); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){ showToast(text); }
+      document.body.removeChild(ta);
+    }
+  }
+  var ip = document.getElementById("server-ip").textContent.trim();
+  document.getElementById("copy-ip").addEventListener("click", function(){ copyText(ip); });
+  var b2 = document.querySelector(".copy-ip-2");
+  if (b2) b2.addEventListener("click", function(){ copyText(ip); });
+  document.querySelectorAll("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){ copyText(btn.getAttribute("data-copy")); });
+  });
+
+  // Thirst simulator: 100% -> 0% in 3600 s
+  var range = document.getElementById("thirst-range"),
+      fill = document.getElementById("thirst-fill"),
+      timeEl = document.getElementById("thirst-time"),
+      stateEl = document.getElementById("thirst-state");
+  function updateThirst(){
+    var s = parseInt(range.value, 10) || 0;
+    var pct = Math.max(0, 100 - (s / 3600) * 100);
+    fill.style.width = pct.toFixed(1) + "%";
+    fill.classList.toggle("low", pct <= 20);
+    timeEl.textContent = s + " s on the trail";
+    stateEl.textContent = pct <= 20 ? "Thirst critical — drink up!" : Math.round(pct) + "% thirst";
+  }
+  range.addEventListener("input", updateThirst);
+  updateThirst();
+
+  // Armor tabs
+  var tabs = document.querySelectorAll(".tab[data-set]");
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      tabs.forEach(function(t){ t.classList.remove("active"); });
+      tab.classList.add("active");
+      document.querySelectorAll(".armor-panel").forEach(function(p){
+        p.classList.toggle("active", p.getAttribute("data-panel") === tab.getAttribute("data-set"));
+      });
+    });
+  });
+
+  // Reveal-on-scroll animation
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add("visible"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("visible"); });
+  }
+})();
+</script>
+</body>
+</html>
